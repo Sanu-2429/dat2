@@ -73,7 +73,9 @@ const TeamsPage = () => {
     linkedin: string;
   }
 
+
   const ProfileCard = ({ member }: { member: TeamMember }) => (
+
     <div className="flex flex-col border border-white/10 p-6 bg-zinc-950 group hover:bg-zinc-900 transition-colors">
       <div className="relative aspect-square w-full mb-6 overflow-hidden bg-black">
         <Image
@@ -176,10 +178,10 @@ const TeamsPage = () => {
                     <div className="relative aspect-square w-full mb-6 overflow-hidden bg-black">
                       <Image src={member.image || "/team/avatar.png"} alt={member.name} layout="fill" objectFit="cover" className="grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
                     </div>
-                    <div className="text-left flex-1 flex flex-col">
+                  <div className="text-left flex-1 flex flex-col">
                       <h3 className="text-xl font-display uppercase tracking-wide mb-1">{member.name}</h3>
                       <p className="eyebrow mb-2">{member.role}</p>
-                      <p className="text-zinc-500 text-sm mb-4 flex-1">{member.education || '\u00A0'}</p>
+                      <p className="text-zinc-500 text-sm mb-4 flex-1">{(member as TeamMember).education ?? '\u00A0'}</p>
                       <a href={member.linkedin} className="text-zinc-400 hover:text-white transition-colors" target="_blank" rel="noopener noreferrer"><FaLinkedin className="w-5 h-5" /></a>
                     </div>
                   </div>

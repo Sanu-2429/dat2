@@ -176,6 +176,7 @@ const LogoShowcase = () => {
     "/logo/Ediit-tn-logo.png",
     "/logo/haps-alliance.png",
     "/logo/SI.png",
+
     "/logo/TAA.png",
     "/logo/startup tn.png",
     "/logo/kcg.png",

@@ -29,9 +29,7 @@ const Nav = () => {
       if (pathname !== "/") {
         await router.push("/");
         setTimeout(() => {
-          if (item.sectionId) {
-            if (item.sectionId) document.getElementById(item.sectionId)?.scrollIntoView({ behavior: "smooth" });
-          }
+          if (item.sectionId) document.getElementById(item.sectionId)?.scrollIntoView({ behavior: "smooth" });
         }, 100);
       } else {
         if (item.sectionId) document.getElementById(item.sectionId)?.scrollIntoView({ behavior: "smooth" });

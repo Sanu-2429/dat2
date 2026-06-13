@@ -26,7 +26,7 @@ export function AlreadyRegisteredDialog() {
     phone: string;
     amount: number;
     status: 'Pending' | 'Approved' | 'Rejected' | 'Completed';
-    catagory: 'Undergraduate' | 'Postgraduate' | 'Research Scholar' | 'Startup/Industrial';
+    category: 'Undergraduate' | 'Postgraduate' | 'Research Scholar' | 'Startup/Industrial';
     institution: string;
     attended?: boolean;
     feedback?: string;
@@ -98,7 +98,7 @@ export function AlreadyRegisteredDialog() {
               data.name,
               data.phone,
               data.institution,
-              data.catagory,
+              data.category,
               data.status
             )
             setRegistrationQR(registrationQRCode)

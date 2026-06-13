@@ -77,12 +77,8 @@ const copyToClipboard = (text: string) => {
   toast.success("Copied to clipboard")
 }
 
-const openUPIApp = ( isEarlyBirdActive: boolean, formData: RegistrationData & { category: Category} ) => {
-    const price = isEarlyBirdActive
-        ? pricingDetails[formData.category].earlyBird
-        : pricingDetails[formData.category].normal
-
-    const upiLink = `upi://pay?pa=${upiDetails.upiId}&pn=${formData.name}&am=${price}&cu=INR`
+const openUPIApp = (formData: RegistrationData) => {
+    const upiLink = `upi://pay?pa=${upiDetails.upiId}&pn=${formData.name}&am=${formData.amount}&cu=INR`
     window.open(upiLink, "_blank")
 }
 
@@ -173,7 +169,7 @@ const FileUploader = ({
 export function WorkshopRegistrationDialog() {
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState(1)
-  const [formData, setFormData] = useState<RegistrationData & { category: Category , isKcgSudent : boolean, otherReferralDetails?: string }>({
+  const [formData, setFormData] = useState<RegistrationData & { category: Category , isKcgStudent : boolean, otherReferralDetails?: string }>({
     name: "",
     email: "",
     phone: "",
@@ -187,7 +183,7 @@ export function WorkshopRegistrationDialog() {
     attended: false,
     feedback: "0",
     feedbackContent: "",
-    isKcgSudent : false,
+    isKcgStudent : false,
     referralSource: "College",
   })
   const [formErrors, setFormErrors] = useState({
@@ -202,19 +198,6 @@ export function WorkshopRegistrationDialog() {
   const [upiQRCode, setUpiQRCode] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [isEarlyBirdActive, setIsEarlyBirdActive] = useState(false)
-
-  useEffect(() => {
-    const checkEarlyBirdStatus = () => {
-        const earlyBirdDeadline = new Date("2025-01-30T23:59:59")
-        const now = new Date()
-        setIsEarlyBirdActive(now < earlyBirdDeadline)
-      }
-  
-      checkEarlyBirdStatus()
-      const intervalId = setInterval(checkEarlyBirdStatus, 3600000)
-  
-      return () => clearInterval(intervalId)
-  }, [])
 
   // Local Storage Effects
   useEffect(() => {
@@ -276,15 +259,19 @@ export function WorkshopRegistrationDialog() {
         : ""
     }
 
-    const isKcgStudent = formData.email.toLowerCase().endsWith("kcgcollege.in") ||
-    ["kcg", "kcg college of technology", "kcg college"].some(institution =>
-      formData.institution.toLowerCase().includes(institution)
-    )
-    setFormData(prev => ({ ...prev, isKcgStudent }))
+    const isKcgStudent = checkIsKcgStudent(formData.email, formData.institution);
+    setFormData(prev => ({ ...prev, isKcgStudent }));
 
     setFormErrors(errors)
     return Object.values(errors).every((error) => error === "")
   }
+
+  const checkIsKcgStudent = (email: string, institution: string) => {
+    const e = email.toLowerCase();
+    const i = institution.toLowerCase();
+    return e.endsWith("kcgcollege.com") || e.endsWith("kcgcollege.in") ||
+      ["kcg", "kcg college of technology", "kcg college"].some(term => i.includes(term));
+  };
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target
@@ -316,7 +303,7 @@ export function WorkshopRegistrationDialog() {
   const calculatePricing = () => {
     const isEarlyBird = isEarlyBirdActive
     const category = formData.category
-    const isKcgStudent = formData.email.toLowerCase().endsWith("@kcgcollege.com")
+    const isKcgStudent = checkIsKcgStudent(formData.email, formData.institution);
 
     if (isKcgStudent) {
       return isEarlyBird 
@@ -331,7 +318,7 @@ export function WorkshopRegistrationDialog() {
 
   const calculateDiscountDetails = () => {
     const category = formData.category
-    const isKcgStudent = formData.email.toLowerCase().endsWith("@kcgcollege.com")
+    const isKcgStudent = checkIsKcgStudent(formData.email, formData.institution);
 
     if (!isKcgStudent) return null
 
@@ -408,7 +395,7 @@ export function WorkshopRegistrationDialog() {
   const renderPricingDetails = () => {
     const discountDetails = calculateDiscountDetails()
     const price = calculatePricing()
-    const isKcgStudent = formData.email.toLowerCase().endsWith("@kcgcollege.com")
+    const isKcgStudent = checkIsKcgStudent(formData.email, formData.institution);
 
     return (
       <div className="mt-4 space-y-4">
@@ -621,7 +608,7 @@ export function WorkshopRegistrationDialog() {
               {upiDetails.apps.map((app) => (
                 <div 
                 key={app.name} 
-                onClick={() => openUPIApp(isEarlyBirdActive, formData)} 
+                onClick={() => openUPIApp(formData)} 
                 className="cursor-pointer text-gray-400 hover:text-blue-500 flex flex-col items-center"
                 >
                 <app.icon className="w-12 h-12" />
@@ -721,4 +708,3 @@ export function WorkshopRegistrationDialog() {
     </div>
   )
 }
-
